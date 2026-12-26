@@ -140,18 +140,34 @@ function match(r,q){ if(!q) return true; var h=norm([r.n,r.k,r.l,r.lot,r.qc,r.mc
 function setItems(a){ S.items=a; S.by={}; a.forEach(function(r){S.by[r.k]=r}); }
 
 /* ---- دخول ---- */
-function login(msg){
+function pinBox(id,t,ac){ return '<label for="'+id+'">'+t+'</label><input id="'+id+'" type="password" inputmode="numeric" maxlength="8" dir="ltr" autocomplete="'+ac+'">'; }
+function login(msg,byCode){
   close(); $('hd').hidden=$('nv').hidden=true;
-  $('m').innerHTML='<form class="center" id="lf"><div class="row" style="align-items:flex-start"><div class="logo">'+ic('mat')+'</div><button type="button" class="lg" id="ll">'+L('English','عربي')+'</button></div><h2 style="font-size:26px">'+L('مخزن R&amp;D','R&amp;D Store')+'</h2><label for="lc">'+L('كود الدخول','Access code')+'</label><input id="lc" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="XXXXX-XXXXX"><div id="le"></div><button class="btn">'+L('دخول','Sign in')+'</button><p class="meta">'+L('الكود بتاخده من أدمن المخزن.','Ask the store admin for your code.')+'</p></form>';
+  $('m').innerHTML='<form class="center" id="lf"><div class="row" style="align-items:flex-start"><div class="logo">'+ic('mat')+'</div><button type="button" class="lg" id="ll">'+L('English','عربي')+'</button></div><h2 style="font-size:26px">'+L('مخزن R&amp;D','R&amp;D Store')+'</h2>'+
+    (byCode?'<label for="lc">'+L('كود الأدمن','Admin code')+'</label><input id="lc" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="XXXXX-XXXXX">':'<label for="ln">'+L('اسم المستخدم','User name')+'</label><input id="ln" autocomplete="username" maxlength="40">'+pinBox('lp',L('الرقم السري','PIN'),'current-password'))+
+    '<div id="le"></div><button class="btn" id="lg">'+L('دخول','Sign in')+'</button><button type="button" class="btn alt" id="lx">'+(byCode?L('الدخول بالاسم','Sign in with your name'):L('أول مرة أو نسيت الرقم السري','First time or forgot PIN'))+'</button>'+(byCode?'<p class="meta">'+L('الكود ده للأدمن. لو إنت مستخدم، اطلب من الأدمن رقم سري جديد.','This code is for the admin. Users can ask the admin for a new PIN.')+'</p>':'')+'</form>';
   if(msg) $('le').innerHTML='<div class="note r">'+esc(msg)+'</div>';
-  $('ll').onclick=function(){ flip(); login(); };
-  $('lf').onsubmit=function(e){ e.preventDefault(); S.code=$('lc').value.trim(); if(S.code) boot(true); };
+  if(!byCode) $('ln').value=mem('rdwh-name');
+  $('ll').onclick=function(){ flip(); login('',byCode); }; $('lx').onclick=function(){ login('',!byCode); };
+  $('lf').onsubmit=function(e){ e.preventDefault();
+    if(byCode){ S.code=$('lc').value.trim(); if(S.code) boot(true); return; }
+    var n=$('ln').value.trim(), p=$('lp').value.trim(); if(!n||!p) return;
+    S.code=''; submit($('lg'),'le',call('login',{n:n,p:p}),function(r){ mem('rdwh-name',n); S.code=r.key; boot(true); }); };
+}
+/* الاسم والرقم السري: أول مرة، أو تغيير من الإعدادات */
+function pinForm(){
+  var ad=S.user.role==='admin', has=S.user.pin;
+  sheet(has?L('تغيير الرقم السري','Change PIN'):L('اختار اسمك ورقمك السري','Choose your name and PIN'),'<form id="pf">'+(ad?'<label for="pn">'+L('اسم المستخدم','User name')+'</label><input id="pn" autocomplete="username" maxlength="40">':'')+(has?pinBox('pc',L('الرقم السري الحالي','Current PIN'),'current-password'):'')+pinBox('p1',L('الرقم السري الجديد (من 6 لـ 8 أرقام)','New PIN (6 to 8 digits)'),'new-password')+pinBox('p2',L('اكتبه تاني','Type it again'),'new-password')+'<div id="pe"></div><button class="btn">'+L('حفظ','Save')+'</button></form>');
+  if(ad&&has) $('pn').value=S.user.name;
+  $('pf').onsubmit=function(e){ e.preventDefault(); if($('p1').value!==$('p2').value){ $('pe').innerHTML='<div class="note r">'+L('الرقمين مش زي بعض.','The two PINs do not match.')+'</div>'; return; }
+    submit(this.querySelector('.btn'),'pe',call('setPin',{name:ad?$('pn').value:'',cur:has?$('pc').value:'',pin:$('p1').value}),function(r){ S.code=r.key; mem('rdwh',r.key); S.user.name=r.name; S.user.pin=true; mem('rdwh-name',r.name); close(); render(); toast(L('اتحفظ. المرة الجاية ادخل بالاسم والرقم السري.','Saved. Next time sign in with your name and PIN.')); }); };
 }
 function boot(fresh){
   $('m').innerHTML='<div class="center"><div class="logo">'+ic('mat')+'</div><p class="meta">'+L('بيحمّل الخامات...','Loading materials...')+'</p></div>';
   call('boot').then(function(r){ if(fresh) mem('rdwh',S.code); S.user=r.user; S.url=location.origin+location.pathname; setItems(r.items); setPlaces(r);
     $('hd').hidden=$('nv').hidden=false; render(); if(START_LOC){ var l=START_LOC; START_LOC=''; go('loc'); openLoc(l); }
-  },function(e){ if(e.auth){ mem('rdwh',''); login(e.message); } else { $('m').innerHTML='<div class="center"><div class="note r">'+esc(e.message)+'</div><button class="btn" id="rt">'+L('حاول تاني','Try again')+'</button></div>'; $('rt').onclick=function(){boot(fresh)}; } });
+    if(S.user.pin===false) pinForm();
+  },function(e){ if(e.auth){ mem('rdwh',''); fresh?login(L('الكود غير صحيح أو اتلغى','This code is wrong or no longer works'),true):login(e.message); } else { $('m').innerHTML='<div class="center"><div class="note r">'+esc(e.message)+'</div><button class="btn" id="rt">'+L('حاول تاني','Try again')+'</button></div>'; $('rt').onclick=function(){boot(fresh)}; } });
 }
 $('rf').onclick=function(){ var b=this; b.disabled=true; b.className='spin'; call('boot').then(function(r){ setItems(r.items); setPlaces(r); render(); toast(L('البيانات اتحدّثت','Data refreshed')); },function(e){toast(e.message)}).then(function(){ b.disabled=false; b.className=''; }); };
 $('lb').onclick=function(){ flip(); render(); };
@@ -211,14 +227,21 @@ function vMov(){ $('m').innerHTML='<h2>'+L('آخر الحركات','Latest activ
 function role(r){ return r==='admin'?L('أدمن','Admin'):L('مستخدم','User'); }
 function vSet(){
   var ad=S.user.role==='admin';
-  $('m').innerHTML='<h2>'+esc(S.user.name)+' <span class="tag g">'+role(S.user.role)+'</span></h2><button class="btn alt" id="sl">'+L('Switch to English','التحويل للعربي')+'</button>'+(ad?'<h2 class="s">'+L('المستخدمين','Users')+'</h2><div id="us">'+wait()+'</div><form id="uf"><label for="un">'+L('اسم مستخدم جديد','New user name')+'</label><input id="un"><label for="ur">'+L('الصلاحية','Role')+'</label><select id="ur"><option value="user">'+L('مستخدم: بحث وإضافة وصرف ونقل','User: search, add, dispense, move')+'</option><option value="admin">'+L('أدمن: كل حاجة','Admin: everything')+'</option></select><button class="btn">'+L('إنشاء كود دخول','Create access code')+'</button></form><div id="uc"></div>':'')+'<button class="btn alt" id="lo" style="margin-top:28px">'+L('تسجيل خروج','Sign out')+'</button>';
+  $('m').innerHTML='<h2>'+esc(S.user.name)+' <span class="tag g">'+role(S.user.role)+'</span></h2><button class="btn alt" id="sl">'+L('Switch to English','التحويل للعربي')+'</button>'+(S.user.pin===undefined?'<div class="note a">'+L('الدخول بالاسم محتاج آخر نسخة من Code.gs على السيرفر.','Signing in by name needs the latest Code.gs on the server.')+'</div>':'<button class="btn alt" id="sp">'+(S.user.pin?ad?L('تغيير الاسم أو الرقم السري','Change name or PIN'):L('تغيير الرقم السري','Change PIN'):L('اختيار الاسم والرقم السري','Choose name and PIN'))+'</button>'+(ad?'<h2 class="s">'+L('المستخدمين','Users')+'</h2><div id="us">'+wait()+'</div><h2 class="s">'+L('مستخدم جديد','New user')+'</h2><form id="uf" autocomplete="off"><label for="un">'+L('اسم المستخدم','User name')+'</label><input id="un" maxlength="40" autocomplete="off"><label for="ui">'+L('رقم سري (من 6 لـ 8 أرقام)','PIN (6 to 8 digits)')+'</label><input id="ui" inputmode="numeric" maxlength="8" dir="ltr" autocomplete="off"><label for="ur">'+L('الصلاحية','Role')+'</label><select id="ur"><option value="user">'+L('مستخدم: بحث وإضافة وصرف ونقل','User: search, add, dispense, move')+'</option><option value="admin">'+L('أدمن: كل حاجة','Admin: everything')+'</option></select><div id="uc"></div><button class="btn">'+L('إضافة المستخدم','Add user')+'</button></form>':''))+'<button class="btn alt" id="lo" style="margin-top:28px">'+L('تسجيل خروج','Sign out')+'</button>';
   $('sl').onclick=function(){ flip(); render(); };
-  $('lo').onclick=function(){ mem('rdwh',''); S.code=''; S.user=null; S.tab='home'; login(); };
-  if(!ad) return;
+  if($('sp')) $('sp').onclick=pinForm;
+  $('lo').onclick=function(){ if(S.user.pin) call('logout').catch(function(){}); mem('rdwh',''); S.code=''; S.user=null; S.tab='home'; login(); };
+  if(!ad||!$('us')) return;
   loadUsers();
-  $('uf').onsubmit=function(e){ e.preventDefault(); var b=this.querySelector('button'); b.disabled=true; call('addUser',{name:$('un').value,role:$('ur').value}).then(function(r){ $('uc').innerHTML='<div class="note g">'+L('كود ','Code for ')+esc(r.name)+': <b class="en" style="user-select:all">'+esc(r.code)+'</b><br>'+L('لازم يتبعت دلوقتي، مش هيظهر تاني.','Send it now. It will not be shown again.')+'</div>'; $('un').value=''; loadUsers(); },function(x){ $('uc').innerHTML=err(x); }).then(function(){b.disabled=false}); };
+  $('uf').onsubmit=function(e){ e.preventDefault(); var b=this.querySelector('.btn'), t=b.textContent; submit(b,'uc',call('addUser',{name:$('un').value,pin:$('ui').value,role:$('ur').value}),function(r){ b.disabled=false; b.textContent=t; $('uc').innerHTML='<div class="note g">'+esc(r.name)+': '+L('اتضاف. اديله الاسم والرقم السري، ويقدر يغيّر الرقم من الإعدادات.','added. Give them the name and PIN. They can change the PIN in Settings.')+'</div>'; $('un').value=$('ui').value=''; loadUsers(); }); };
 }
-function loadUsers(){ call('users').then(function(a){ if(!$('us')) return; $('us').innerHTML=a.map(function(u){return '<div class="item row"><span>'+esc(u.name)+' <span class="tag">'+role(u.role)+'</span></span><button class="x" data-du="'+esc(u.id)+'">'+L('إلغاء','Remove')+'</button></div>'}).join(''); $('us').onclick=function(e){ var b=e.target.closest('[data-du]'); if(!b) return; if(!b.dataset.s){ b.dataset.s=1; b.textContent=L('تأكيد الإلغاء','Confirm remove'); return; } b.disabled=true; call('delUser',{id:b.dataset.du}).then(loadUsers,function(x){toast(x.message);loadUsers()}); }; },function(e){ if($('us')) $('us').innerHTML=err(e); }); }
+function loadUsers(){ call('users').then(function(a){ if(!$('us')) return; $('us').innerHTML=a.map(function(u){return '<div class="item"><div class="row"><span><b>'+esc(u.name)+'</b> <span class="tag">'+role(u.role)+'</span></span><span class="row"><button class="x" data-rp="'+esc(u.id)+'">'+L('رقم جديد','New PIN')+'</button><button class="x" data-du="'+esc(u.id)+'">'+L('إلغاء','Remove')+'</button></span></div>'+(u.pin?'':'<div class="meta">'+L('لسه من غير رقم سري','No PIN yet')+'</div>')+'</div>'}).join(''); $('us').onclick=function(e){
+    var p=e.target.closest('[data-rp]'); if(p) return resetPin(a.filter(function(u){return u.id===p.dataset.rp})[0]);
+    var b=e.target.closest('[data-du]'); if(!b) return; if(!b.dataset.s){ b.dataset.s=1; b.textContent=L('تأكيد الإلغاء','Confirm remove'); return; } b.disabled=true; call('delUser',{id:b.dataset.du}).then(loadUsers,function(x){toast(x.message);loadUsers()}); }; },function(e){ if($('us')) $('us').innerHTML=err(e); }); }
+function resetPin(u){ if(u.name===S.user.name) return pinForm();
+  sheet(L('رقم سري جديد: ','New PIN: ')+esc(u.name),'<form id="rf2"><label for="rp">'+L('الرقم السري الجديد (من 6 لـ 8 أرقام)','New PIN (6 to 8 digits)')+'</label><input id="rp" inputmode="numeric" maxlength="8" dir="ltr" autocomplete="off"><p class="meta">'+L('هيخرج من كل الأجهزة ويدخل بالرقم الجديد.','They will be signed out everywhere and use the new PIN.')+'</p><div id="re"></div><button class="btn">'+L('حفظ','Save')+'</button></form>');
+  $('rf2').onsubmit=function(e){ e.preventDefault(); submit(this.querySelector('.btn'),'re',call('resetPin',{id:u.id,pin:$('rp').value}),function(){ close(); loadUsers(); toast(L('الرقم الجديد اتحفظ','New PIN saved')); }); };
+}
 
 /* ---- النوافذ ---- */
 function close(){ var s=$('sheet'); if(s) s.remove(); }
