@@ -137,7 +137,9 @@ var FL={all:['الكل','All',function(){return true}],noloc:['بدون مكان
 function pool(){ return S.src?S.items.filter(function(r){return r.src===S.src}):S.items; }
 function cnt(k){ return pool().filter(FL[k][2]).length; }
 function match(r,q){ if(!q) return true; var h=norm([r.n,r.k,r.l,r.lot,r.qc,r.mc,r.loc,r.g].join(' ')), c=h.replace(/ /g,''); return norm(q).split(' ').every(function(w){return h.indexOf(w)>=0||c.indexOf(w)>=0}); }
-function setItems(a){ S.items=a; S.by={}; a.forEach(function(r){S.by[r.k]=r}); }
+/* صناديق المنتهي بالجروب، حتى لو السيرفر لسه على التقسيمة القديمة */
+var XBOX={Herbal:'B16',Vitamins:'B16',Pharma:'B13','High-tech':'B13',Liquid:'B17','Flavors Liquid':'B17'};
+function setItems(a){ a.forEach(function(r){ if(/^B1[345]$/.test(r.sg)&&XBOX[r.g]) r.sg=XBOX[r.g]; }); S.items=a; S.by={}; a.forEach(function(r){S.by[r.k]=r}); }
 
 /* ---- دخول ---- */
 function pinBox(id,t,ac){ return '<label for="'+id+'">'+t+'</label><input id="'+id+'" type="password" inputmode="numeric" maxlength="8" dir="ltr" autocomplete="'+ac+'">'; }
