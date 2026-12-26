@@ -58,11 +58,11 @@ nav .g{max-width:744px;margin:auto;display:grid;grid-template-columns:1fr 1.9fr 
 nav button{border:0;background:none;border-radius:12px;padding:0 6px;color:var(--sub);font-weight:700;font-size:14px;line-height:1.3;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
 nav button.big{grid-row:1/3;flex-direction:column;gap:2px}nav button.big svg{width:30px;height:30px}
 nav button.mid{grid-column:2}nav button.big:last-child{grid-column:3}nav button.mid{background:var(--bg)}nav button.on{color:var(--ac);background:var(--soft)}
-.home{direction:ltr;display:grid;gap:10px;grid-template-rows:minmax(92px,.75fr) minmax(150px,1.45fr) minmax(130px,1.25fr);min-height:calc(100vh - 64px - 112px - 28px);min-height:calc(100dvh - 64px - 112px - 28px - env(safe-area-inset-bottom))}
-.home>div{display:grid;gap:10px;grid-template-columns:1.25fr 1fr 1fr}.home>div.h2{grid-template-columns:1fr 1fr}
+.home{direction:ltr;display:grid;gap:10px;grid-template-rows:minmax(150px,1.25fr) 84px minmax(130px,1fr);min-height:calc(100vh - 64px - 112px - 28px);min-height:calc(100dvh - 64px - 112px - 28px - env(safe-area-inset-bottom))}
+.home>div{display:grid;gap:10px;grid-template-columns:1.7fr 1fr 1fr}.home>div.h3{grid-template-columns:1fr 1fr 1fr}.home>div.h3 .hb{border-radius:14px;padding:6px 2px;font-size:15px;gap:4px}.home>div.h3 svg{width:26px;height:26px}#hs{font-size:22px;gap:10px}#hs svg{width:72px;height:72px;stroke-width:1.8}.home>div.h2{grid-template-columns:1fr 1fr}
 .hb{border:1px solid var(--ln);box-shadow:0 1px 3px rgba(15,23,42,.06);border-radius:18px;padding:10px 6px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:17px;line-height:1.3;text-align:center;background:var(--card);color:var(--ink)}
 .hb svg{color:var(--c2);width:32px;height:32px}.hb.t svg{width:54px;height:54px;padding:12px;border-radius:16px;background:var(--c2);color:#fff}
-.hb b{font-size:24px;line-height:1.1}.hb small{color:var(--sub);font-size:13px;font-weight:600}
+.hb small{color:var(--sub);font-size:13px;font-weight:600}
 .seg{display:grid;direction:ltr;grid-template-columns:1fr 1fr 1fr;gap:4px;background:#E2E8F0;border-radius:14px;padding:4px;margin-bottom:12px}
 .seg button{border:0;background:none;border-radius:11px;min-height:44px;padding:2px;font-weight:700;font-size:14px;line-height:1.3}.seg button.on{background:#fff;color:var(--ac)}
 #sheet{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -201,8 +201,8 @@ var SRC=[['Dispensed','dis',['','#7C3AED']],['','wh',['','#0F4C81']],['Purchased
 function srcN(k){ return S.items.filter(function(r){return !k||r.src===k}).length; }
 function vHome(){
   var b=function(id,i,c,t,x){ return '<button class="hb '+(x||'')+'" id="'+id+'" style="'+cv(c)+'">'+ic(i)+'<span>'+t+'</span></button>'; };
-  $('m').innerHTML='<div class="home"><div>'+b('hs','sea',['','#0F4C81'],L('بحث','Search'))+b('ha','add',['','#0D9488'],L('إضافة','Add'))+b('hc','cam',['','#4F46E5'],L('تصوير','Scan'))+'</div><div>'+
-    SRC.map(function(s){ return '<button class="hb t" data-src="'+s[0]+'" style="'+cv(s[2])+'">'+ic(s[1])+'<span>'+(s[0]||'Warehouse')+'</span><b>'+srcN(s[0])+'</b></button>'; }).join('')+'</div><div class="h2">'+
+  $('m').innerHTML='<div class="home"><div>'+b('hs','sea',['','#0F4C81'],L('بحث','Search'))+b('ha','add',['','#0D9488'],L('إضافة','Add'))+b('hc','cam',['','#4F46E5'],L('تصوير','Scan'))+'</div><div class="h3">'+
+    SRC.map(function(s){ return '<button class="hb" data-src="'+s[0]+'" style="'+cv(s[2])+'">'+ic(s[1])+'<span>'+(s[0]||'Warehouse')+'</span></button>'; }).join('')+'</div><div class="h2">'+
     b('hl','coa',['','#DB2777'],'COA<br><small>'+L('الشهادات','Certificates')+'</small>','t')+b('hq','qr',['','#334155'],'QR label<br><small>'+L('للصناديق والرفوف','Boxes and shelves')+'</small>','t')+'</div></div>';
   $('hs').onclick=function(){ S.f='all'; S.src=''; S.q=''; go('mat'); $('q').focus(); };
   $('hc').onclick=scanForm; $('hl').onclick=function(){libView()}; $('hq').onclick=labels;
