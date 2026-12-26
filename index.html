@@ -139,7 +139,17 @@ function cnt(k){ return pool().filter(FL[k][2]).length; }
 function match(r,q){ if(!q) return true; var h=norm([r.n,r.k,r.l,r.lot,r.qc,r.mc,r.loc,r.g].join(' ')), c=h.replace(/ /g,''); return norm(q).split(' ').every(function(w){return h.indexOf(w)>=0||c.indexOf(w)>=0}); }
 /* صناديق المنتهي بالجروب، حتى لو السيرفر لسه على التقسيمة القديمة */
 var XBOX={Herbal:'B16',Vitamins:'B16',Pharma:'B13','High-tech':'B13',Liquid:'B17','Flavors Liquid':'B17'};
-function setItems(a){ a.forEach(function(r){ if(/^B1[345]$/.test(r.sg)&&XBOX[r.g]) r.sg=XBOX[r.g]; }); S.items=a; S.by={}; a.forEach(function(r){S.by[r.k]=r}); }
+function shelfOf(n) {
+  if (/capsule/i.test(n)) return 'S6-R3';
+  if (/avicel|microcrystal|micro crystal|\bmcc\b/i.test(n)) return 'S5-R1';
+  if (/croscarmellose|crosscarmellose|crospovidone|povidone|\bpvpp?\b|\bl?-?hpc\b|hypromellose|hpmc|propyl ?(methyl )?cellulose|\bcmc\b|carboxy ?methyl|polacr|starch glycolate|starch|\bpeg\b|polyethylene glycol/i.test(n)) return 'S5-R3';
+  if (/lactose|mannitol|pearlitol|sorbitol|isomalt|calcium phosphate|dextr|erythritol/i.test(n)) return 'S5-R2';
+  if (/stearate|stearyl|talc|silic|aerosil/i.test(n)) return 'S6-R1';
+  return 'S6-R2';
+}
+function kilos(r){ var q=r.b===null?r.q:r.b, f={mg:1e-6,g:.001,kg:1}[String(r.u).toLowerCase()]; return q&&f?q*f:0; }
+function setItems(a){ a.forEach(function(r){ if(/^B1[345]$/.test(r.sg)&&XBOX[r.g]) r.sg=XBOX[r.g];
+    if(/^S[59]/.test(r.sg)&&kilos(r)>1){ var h=shelfOf(r.n); r.sg={'S5-R3':'S9-R2','S5-R2':'S9-R3'}[h]||h; } }); S.items=a; S.by={}; a.forEach(function(r){S.by[r.k]=r}); }
 
 /* ---- دخول ---- */
 function pinBox(id,t,ac){ return '<label for="'+id+'">'+t+'</label><input id="'+id+'" type="password" inputmode="numeric" maxlength="8" dir="ltr" autocomplete="'+ac+'">'; }
