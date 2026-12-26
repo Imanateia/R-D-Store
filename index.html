@@ -77,6 +77,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0;backgr
 .pgs{direction:ltr;overflow:hidden}.pg{width:194mm;height:280mm;display:grid;gap:6mm;grid-template-rows:repeat(2,1fr);background:#fff;margin-bottom:8mm}.pg.p1{grid-template-rows:1fr;gap:0}.p1 .bl p{font-size:52pt;padding:5mm}.pg.p4{grid-template-rows:repeat(4,1fr);gap:5mm}
 .bl{border:1.2mm solid var(--k);border-radius:6mm;display:flex;flex-direction:column;overflow:hidden;text-align:center;color:#111;min-height:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .bl div{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8mm;font-weight:800;line-height:1.12;overflow:hidden}.bl span{overflow-wrap:anywhere}.bl p{margin:0;background:var(--k);color:#fff;font-weight:800;font-size:26pt;padding:2mm;line-height:1.3}.p4 .bl p{font-size:18pt;padding:1mm}
+.npg{width:210mm;height:296mm;display:grid;background:#fff;color:#000;box-sizing:border-box;overflow:hidden}.np65{padding:10.7mm 4.65mm 0;grid-template-columns:repeat(5,38.1mm);grid-template-rows:repeat(13,21.2mm);column-gap:2.55mm}.np24{grid-template-columns:repeat(3,70mm);grid-template-rows:repeat(8,37mm)}
+.npg div{border:.2mm dotted #b5b5b5;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:23pt;line-height:1;overflow:hidden;min-width:0}.npg small{font-size:11.5pt;font-weight:700;margin-right:.6mm}.np24 div{font-size:40pt}.np24 small{font-size:17pt}
+.npg .h{flex-direction:column;background:#111;color:#fff;font-size:15pt;gap:.8mm;text-align:center;padding:0 1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.npg .h i{font:600 7pt/1.1 Cairo,Arial}.np24 .h{font-size:24pt}.np24 .h i{font-size:11pt}
+@media screen{.npg+.npg{display:none}}@media print{.npg{break-after:page;break-inside:avoid}.npg:last-child{break-after:auto}}
 .labels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .lb{background:#fff;color:#000;border:1px solid #999;border-radius:6px;padding:8px;text-align:center;break-inside:avoid;font:700 17px ui-monospace,Consolas,monospace;direction:ltr}
 .lb svg{width:100%;height:auto;display:block}
@@ -280,10 +284,10 @@ function openItem(k){
     (r.b>0&&(!x||ad)?'<button class="btn" id="bt">'+L('صرف كمية','Dispense')+'</button>':'')+
     '<button class="btn alt" id="bm">'+(r.loc?L('غيّر المكان','Change place'):L('مكان تاني','Another place'))+'</button>'+(S.edit!==undefined&&(ad||S.edit)?'<button class="btn alt" id="be">'+L('تعديل البيانات','Edit details')+'</button>':'')+(ad||S.edit?'<button class="btn alt" id="bc">'+L('جرد: تسجيل الكمية الفعلية','Count: record actual quantity')+'</button>':'')+
     (lots.length?'<h2 class="s">'+L('Lots تانية من نفس الخامة','Other lots of this material')+'</h2>'+lots.map(card).join(''):'')+
-    '<button class="btn alt" id="bf">'+L('دوّر في مكتبة الشهادات','Search the certificate library')+'</button><div id="fo"></div>'+
+    '<button class="btn alt" id="bn">'+L('اطبع رقم الخامة','Print its number')+'</button><button class="btn alt" id="bf">'+L('دوّر في مكتبة الشهادات','Search the certificate library')+'</button><div id="fo"></div>'+
     '<h2 class="s">'+L('حركات الخامة','Material history')+'</h2><div id="ih">'+wait()+'</div>');
   if($('bt')) $('bt').onclick=function(){takeForm(r,f)};
-  $('bf').onclick=function(){matFiles(r,this)};
+  $('bf').onclick=function(){matFiles(r,this)}; $('bn').onclick=function(){numLabels(r.k)};
   if($('bh')) $('bh').onclick=function(){ var b=this; b.disabled=true; call('setLoc',{ks:[r.k],loc:r.sg}).then(function(o){ r.loc=o.loc; render(); openItem(r.k); toast(L('المكان اتحفظ','Place saved')); },function(e){ b.disabled=false; toast(e.message); }); };
   $('bm').onclick=function(){moveForm(r)}; if($('bc')) $('bc').onclick=function(){countForm(r)}; if($('be')) $('be').onclick=function(){editForm(r)};
   call('moves',{k:k}).then(function(a){ if($('ih')) $('ih').innerHTML=movHtml(a); },function(e){ if($('ih')) $('ih').innerHTML=err(e); });
@@ -334,11 +338,12 @@ function placeCard(l,a){
 }
 function place(l){
   var sel={}, q='';
-  sheet(L('اتحط في ','Placed in ')+'<span class="loc">'+esc(full(l))+'</span>','<div class="sbox">'+ic('sea')+'<input id="pq" type="search" aria-label="'+L('بحث','Search')+'" placeholder="'+L('الاسم أو Lot','Name or lot')+'"></div><p class="meta" id="ph"></p><div id="pe"></div><button class="btn" id="ps" disabled></button><div id="pr" style="margin-top:12px"></div>');
-  function draw(){ var n=Object.keys(sel).length, a=S.items.filter(function(r){return r.loc!==l&&(sel[r.k]||(q?match(r,q):!r.loc&&r.sg===l))}); a.sort(function(x,y){return norm(x.n)<norm(y.n)?-1:norm(x.n)>norm(y.n)?1:0});
-    $('ph').textContent=q?L('نتايج البحث في كل الخامات','Searching all materials'):L('الخامات المقترحة للمكان ده. اللي مش هنا دوّر عليها بالاسم أو Lot.','Materials planned for this place. Search for anything not listed.');
+  sheet(L('اتحط في ','Placed in ')+'<span class="loc">'+esc(full(l))+'</span>','<div class="sbox">'+ic('sea')+'<input id="pq" type="search" aria-label="'+L('بحث','Search')+'" placeholder="'+L('الاسم أو Lot','Name or lot')+'"></div><p class="meta" id="ph"></p><button class="btn alt" id="pa" style="margin:0 0 8px">'+L('علّم كل اللي في القايمة','Tick everything listed')+'</button><div id="pe"></div><button class="btn" id="ps" disabled></button><div id="pr" style="margin-top:12px"></div>');
+  var a=[]; $('pa').onclick=function(){ var all=a.every(function(r){return sel[r.k]}); a.slice(0,150).forEach(function(r){ if(all) delete sel[r.k]; else sel[r.k]=1; }); draw(); };
+  function draw(){ var n=Object.keys(sel).length; a=S.items.filter(function(r){return r.loc!==l&&(sel[r.k]||(q?match(r,q):!r.loc&&r.sg===l))}); a.sort(function(x,y){return norm(x.n)<norm(y.n)?-1:norm(x.n)>norm(y.n)?1:x.l<y.l?-1:x.l>y.l?1:0});
+    $('pa').hidden=!!q||!a.length; $('ph').textContent=q?L('نتايج البحث في كل الخامات','Searching all materials'):L('الخامات المقترحة للمكان ده. اللي مش هنا دوّر عليها بالاسم أو Lot.','Materials planned for this place. Search for anything not listed.');
     $('ps').disabled=!n; $('ps').textContent=n?L('سجّل المختار (','Record selected (')+n+')':L('اختار اللي اتحط فعلًا','Tick what is really here');
-    $('pr').innerHTML=a.slice(0,Math.max(150,n)).map(function(r){return '<button class="item" aria-pressed="'+!!sel[r.k]+'" data-p="'+esc(r.k)+'" style="'+(sel[r.k]?'border:2px solid var(--ac);background:var(--gnb)':'')+'"><span class="en nm">'+(sel[r.k]?'✓ ':'')+esc(r.n)+'</span><span class="row meta"><span class="en">Lot '+esc([r.l,r.lot!==r.l&&r.lot].filter(Boolean).join(' · '))+'</span><span>'+stTag(r)+(r.sg!==l||r.loc?' '+locTag(r.loc,r.sg):'')+'</span></span></button>'}).join('')||'<div class="note">'+L('مفيش خامات هنا.','Nothing to show.')+'</div>'; }
+    $('pr').innerHTML=a.slice(0,Math.max(150,n)).map(function(r){return '<button class="item" aria-pressed="'+!!sel[r.k]+'" data-p="'+esc(r.k)+'" style="'+(sel[r.k]?'border:2px solid var(--ac);background:var(--gnb)':'')+'"><span class="en nm">'+(sel[r.k]?'✓ ':'')+esc(r.n)+'</span><span class="row meta"><span class="en"><b>'+esc(r.k)+'</b> · Lot '+esc([r.l,r.lot!==r.l&&r.lot].filter(Boolean).join(' · '))+'</span><span>'+stTag(r)+(r.sg!==l||r.loc?' '+locTag(r.loc,r.sg):'')+'</span></span></button>'}).join('')||'<div class="note">'+L('مفيش خامات هنا.','Nothing to show.')+'</div>'; }
   $('pq').oninput=function(){ q=this.value.trim(); draw(); };
   $('pr').onclick=function(e){ var b=e.target.closest('[data-p]'); if(b){ var k=b.dataset.p; sel[k]?delete sel[k]:sel[k]=1; draw(); } };
   $('ps').onclick=function(){ var ks=Object.keys(sel); submit(this,'pe',call('setLoc',{ks:ks,loc:l}),function(o){ ks.forEach(function(k){S.by[k].loc=o.loc}); render(); openLoc(l); toast(L('المكان اتحفظ. عدد الخامات: ','Place saved. Materials: ')+ks.length); }); };
@@ -427,9 +432,27 @@ function nameLabels(){
   $('lp2').onclick=function(){ clearTimeout(T); draw(); window.print(); };
   rows(); draw(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ if($('lo2')) draw(); });
 }
+/* ---- أرقام الخامات: ليبل صغير عليه رقم الخامة في الشييت بس ---- */
+var NSZ={65:[5,13],24:[3,8]};
+function numLabels(kk){
+  var size=65, ord='place', pl='', q=kk||'', cp=1, at=function(r){ return r.loc||r.sg||''; }, ix={}; S.places.forEach(function(p,i){ ix[p.c]=i; });
+  sheet(L('طباعة أرقام الخامات','Print material numbers'),'<style>@page{size:A4;margin:0}@media print{.pgs{zoom:1!important;overflow:visible!important}}</style><div class="np"><p class="meta">'+L('ليبل صغير عليه رقم الخامة في الشييت بس، زي RD-WH186.','A small label with the sheet number only, like RD-WH186.')+'</p><label for="np">'+L('خامات','Materials')+'</label><select id="np"><option value="">'+L('كل الخامات','All materials')+'</option>'+S.places.filter(function(p){return S.items.some(function(r){return at(r)===p.c})}).map(function(p){return '<option value="'+esc(p.c)+'">'+esc(p.c+'  '+p.n)+'</option>'}).join('')+'</select><div class="two"><div><label for="no">'+L('الترتيب','Order')+'</label><select id="no"><option value="place">'+L('بالصندوق والرف','By box and shelf')+'</option><option value="num">'+L('بالرقم','By number')+'</option></select></div><div><label for="nc">'+L('نسخ من كل رقم','Copies of each')+'</label><select id="nc"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>10</option></select></div></div><label for="nz">'+L('المقاس','Size')+'</label><select id="nz"><option value="65">'+L('صغير: 65 في الورقة (38 × 21 مم)','Small: 65 per page (38 × 21 mm)')+'</option><option value="24">'+L('أكبر: 24 في الورقة (70 × 37 مم)','Larger: 24 per page (70 × 37 mm)')+'</option></select><label for="nq">'+L('خامة معينة (اختياري)','One material (optional)')+'</label><input id="nq" type="search" dir="auto" placeholder="'+L('الاسم أو الرقم أو Lot','Name, number or lot')+'"><button class="btn" id="nb"></button><h2 class="s">'+L('شكل أول ورقة','First page')+'</h2></div><div class="pgs" id="ng"></div>');
+  $('nq').value=q;
+  var num=function(r){ return +(/(\d+)$/.exec(r.k)||[0,0])[1]; }, draw=function(){
+    var a=S.items.filter(function(r){ return (!pl||at(r)===pl)&&(kk&&q===kk?r.k===kk:match(r,q)); }), c=[], last=null;
+    a.sort(function(x,y){ if(ord==='num') return num(x)-num(y); var i=ix[at(x)], j=ix[at(y)]; i=i===undefined?999:i; j=j===undefined?999:j; return i-j||(norm(x.n)<norm(y.n)?-1:norm(x.n)>norm(y.n)?1:0)||(x.l<y.l?-1:x.l>y.l?1:0); });
+    a.forEach(function(r){ var w=at(r); if(ord==='place'&&!q&&w!==last){ last=w; c.push('<div class="h"><b>'+esc(w||'?')+'</b><i>'+esc(S.pl[w]?S.pl[w].n:'To decide')+'</i></div>'); }
+      var m=/^(.*?)(\d+)$/.exec(r.k)||[0,'',r.k]; for(var i=0;i<cp;i++) c.push('<div><span><small>'+esc(m[1])+'</small>'+esc(m[2])+'</span></div>'); });
+    var h='', pages=Math.ceil(c.length/size); for(var i=0;i<c.length;i+=size) h+='<div class="np'+size+' npg">'+c.slice(i,i+size).join('')+'</div>';
+    var o=$('ng'); o.style.zoom=1; o.innerHTML=h||'<div class="note">'+L('مفيش خامات مطابقة.','No matching materials.')+'</div>'; var pg=o.querySelector('.npg'); if(pg) o.style.zoom=Math.min(1,o.clientWidth/pg.offsetWidth);
+    $('nb').disabled=!a.length; $('nb').textContent=L('طباعة: ','Print: ')+a.length*cp+L(' رقم في ',' numbers on ')+pages+L(' ورقة',' pages'); }, T;
+  $('np').onchange=function(){ pl=this.value; draw(); }; $('no').onchange=function(){ ord=this.value; draw(); }; $('nc').onchange=function(){ cp=+this.value; draw(); }; $('nz').onchange=function(){ size=+this.value; draw(); };
+  $('nq').oninput=function(){ q=this.value.trim(); clearTimeout(T); T=setTimeout(draw,250); }; $('nb').onclick=function(){ clearTimeout(T); draw(); window.print(); };
+  draw();
+}
 function labels(){
-  sheet(L('طباعة الـ labels','Print labels'),'<div class="np"><button class="btn" id="nl">'+L('labels الصناديق والرفوف (تعديل وطباعة)','Box and shelf labels (edit and print)')+'</button><h2 class="s">'+L('أكواد QR','QR codes')+'</h2><p class="meta">'+L('سيبها لبعد الترتيب.','Leave these until the store is organised.')+'</p>'+Object.keys(KIND).map(function(k){return '<button class="btn alt" data-q="'+k+'">'+L(KIND[k][0],KIND[k][1])+' ('+S.places.filter(function(p){return p.kind===k}).length+')</button>'}).join('')+'</div><div id="qo"></div>');
-  $('nl').onclick=nameLabels;
+  sheet(L('طباعة الـ labels','Print labels'),'<div class="np"><button class="btn" id="nl">'+L('labels الصناديق والرفوف (تعديل وطباعة)','Box and shelf labels (edit and print)')+'</button><button class="btn" id="nn">'+L('أرقام الخامات (ليبل صغير لكل خامة)','Material numbers (a small label each)')+'</button><h2 class="s">'+L('أكواد QR','QR codes')+'</h2><p class="meta">'+L('سيبها لبعد الترتيب.','Leave these until the store is organised.')+'</p>'+Object.keys(KIND).map(function(k){return '<button class="btn alt" data-q="'+k+'">'+L(KIND[k][0],KIND[k][1])+' ('+S.places.filter(function(p){return p.kind===k}).length+')</button>'}).join('')+'</div><div id="qo"></div>');
+  $('nl').onclick=nameLabels; $('nn').onclick=function(){numLabels()};
   $('sheet').addEventListener('click',function(e){ var b=e.target.closest('[data-q]'); if(!b) return; var A=S.places.filter(function(p){return p.kind===b.dataset.q});
     lib().then(function(){ $('qo').innerHTML='<button class="btn np" id="pp">'+L('طباعة الأكواد: ','Print labels: ')+A.length+'</button><div class="labels" style="margin-top:12px">'+A.map(function(p){ var q=qrcode(0,'M'); q.addData(S.url+'?loc='+p.c); q.make(); return '<div class="lb">'+q.createSvgTag({scalable:true,margin:2})+esc(p.c)+'<div style="font:600 12px Cairo,Arial">'+esc(p.n)+(p.at?'<br>'+esc(p.at):'')+'</div></div>'}).join('')+'</div>'; $('pp').onclick=function(){window.print()}; },function(){ $('qo').innerHTML='<div class="note r">'+L('مكتبة الـ QR ما حمّلتش. اتأكد من الإنترنت وجرّب تاني.','The QR library did not load. Check the internet and try again.')+'</div>'; }); });
 }
