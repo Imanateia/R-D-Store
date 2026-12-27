@@ -185,7 +185,7 @@ function pinForm(){
 }
 function boot(fresh){
   S.br=null;
-  $('m').innerHTML='<div class="center"><div class="logo">'+ic('mat')+'</div><p class="meta">'+L('بيحمّل الخامات...','Loading materials...')+'</p></div>';
+  $('m').innerHTML='<div class="center"><div class="logo">'+ic('mat')+'</div><p class="meta">'+'<span dir="ltr">Loading...</span>'+'</p></div>';
   call('boot').then(function(r){ if(fresh) mem('rdwh',S.code); S.user=r.user; S.url=location.origin+location.pathname; setItems(r.items); setPlaces(r);
     $('hd').hidden=$('nv').hidden=false; render(); if(START_LOC){ var l=START_LOC; START_LOC=''; go('loc'); openLoc(l); }
     if(S.user.pin===false) pinForm();
@@ -301,7 +301,7 @@ function vLoc(){
   $('m').innerHTML='<h2>'+L('أماكن المخزن','Store places')+'</h2><p class="meta">'+L('افتح الصندوق أو الرف وسجّل اللي اتحط فيه مرة واحدة.','Open a box or shelf and record everything in it at once.')+(dec?' '+L('خامات محتاجة قرار: ','Materials to decide: ')+dec:'')+'</p>'+h;
 }
 function movHtml(a){ var MT={TAKE:['صرف','Dispensed','a'],COUNT:['جرد','Count','g'],MOVE:['نقل','Moved',''],EDIT:['تعديل بيانات','Edited','a'],ADD:['إضافة','Added','s'],COA:['شهادة','COA linked','g']}; return a.length?a.map(function(x){ var t=MT[x.y]||[esc(x.y),esc(x.y),''], d=x.y==='TAKE'?'<b class="en">-'+fmt(x.a)+' '+esc(x.u)+'</b> · '+L('الباقي','left')+' <span class="en">'+fmt(x.b1)+' '+esc(x.u)+'</span>':x.y==='COUNT'?'<span class="en">'+(x.b0===''?'?':fmt(x.b0))+' → '+fmt(x.b1)+' '+esc(x.u)+'</span>':x.y==='ADD'?'<span class="en">+'+fmt(x.a)+' '+esc(x.u)+'</span>':''; return '<div class="item"><span class="row"><span class="tag '+t[2]+'">'+L(t[0],t[1])+'</span><span class="meta en">'+esc(x.t)+'</span></span><span class="en nm">'+esc(x.n)+'</span><div>'+d+'</div><div class="meta">'+esc(x.by)+(x.note?' · <span class="en">'+esc(x.y==='MOVE'?x.note.replace('>','→'):x.note)+'</span>':'')+'</div></div>'}).join(''):'<div class="note">'+L('مفيش حركات مسجلة لسه.','Nothing recorded yet.')+'</div>'; }
-function wait(){ return '<span class="meta">'+L('بيحمّل...','Loading...')+'</span>'; }
+function wait(){ return '<span class="meta">'+'<span dir="ltr">Loading...</span>'+'</span>'; }
 function err(e){ return '<div class="note r">'+esc(e.message)+'</div>'; }
 function vMov(){ $('m').innerHTML='<h2>'+L('آخر الحركات','Latest activity')+'</h2><div id="mv">'+wait()+'</div>'; call('moves').then(function(a){ if($('mv')) $('mv').innerHTML=movHtml(a); },function(e){ if($('mv')) $('mv').innerHTML=err(e); }); }
 function role(r){ return r==='admin'?L('أدمن','Admin'):L('مستخدم','User'); }
