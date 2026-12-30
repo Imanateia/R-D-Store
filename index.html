@@ -8,6 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon2-192.png">
 <link rel="apple-touch-icon" href="icon2-192.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="dns-prefetch" href="https://script.google.com">
 <script src="config.js"></script>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
 <style>
@@ -198,7 +200,7 @@ function start(r){ S.user=r.user; S.at=r.at||Date.now(); S.url=location.origin+l
   var b=r.at&&saved(BK); if(b) setBr(b);
   $('hd').hidden=$('nv').hidden=false; render(); if(START_LOC){ var l=START_LOC; START_LOC=''; go('loc'); openLoc(l); }
   if(!r.at&&S.user.pin===false) pinForm();
-  if(!r.at) keepData();
+  keepData();
   if(S.hasBr){ if(mem('rdwh-mode')==='brand') brRefresh(); else if(!S.br) setTimeout(function(){ if(S.user&&!S.br) brRefresh(); },1500); } }
 function boot(fresh,got){
   if(fresh) drop();
